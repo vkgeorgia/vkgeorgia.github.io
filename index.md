@@ -2,7 +2,7 @@
 layout: home
 title: "Home"
 seo_title: "Valerii Korobeinikov | Enterprise Architecture & Technology Advisory"
-description: "Enterprise architect and advisor helping senior business and technology leaders make high-stakes technology decisions in the language of the business — from reorganization and transformation to cost, risk, and AI adoption."
+description: "Enterprise architect helping leaders make complex technology decisions and put them into practice, from choosing a platform or applying AI to a workflow to integrating businesses after a merger."
 keywords: "Enterprise Architecture Consulting, Technology Strategy Advisory, Digital Transformation, IT Strategy, Risk Reduction, Reorganization, M&A Integration"
 lang: en
 permalink: /
@@ -11,11 +11,9 @@ permalink: /
 
 <img src="{{ '/images/profile_photo.jpg?v=2' | relative_url }}" class="profile-photo" width="864" height="1152" style="float: right; margin-left: 20px; margin-bottom: 20px; max-width: 400px; height: auto; border-radius: 8px;" alt="Valerii Korobeinikov" />
 
-# An Enterprise Architect who speaks business, not just tech
+# Enterprise Architect for complex business and technology decisions
 
-I work with senior business and technology leaders on high-stakes technology decisions — where the consequences are financial, operational, and strategic, not just technical.
-
-Starting from business priorities, I align IT strategy, project portfolio, and spend so that technology serves the business — and bring order when the path forward is unclear.
+I help leaders decide what to change, what to keep, and where AI can help. I work with teams to put those decisions into practice, from choosing a platform or redesigning one workflow to integrating businesses after a merger.
 
 **[→ Book a call]({{ site.cta_url }})**
 
@@ -35,7 +33,7 @@ Starting from business priorities, I align IT strategy, project portfolio, and s
 - Reorganization: connecting structure, processes, and IT to a new strategy.
 - Cost and risk: reducing run-costs and legacy exposure without damaging critical capabilities.
 
-I am most useful when an organization is about to change direction. Less useful for steady-state administration.
+A decision can be important without being part of a large programme. Selecting a platform or deciding where to introduce AI in one workflow can be a useful place to start.
 
 ---
 
@@ -75,10 +73,10 @@ The same conviction — enterprise architecture as a decision discipline, not do
 
 ## Let's talk
 
-If you are facing a complex technology decision — M&A integration, a scaling programme, cost restructuring, an AI adoption question, or a stalled transformation — a short conversation is usually the best way to see whether an architectural perspective would help.
+If there is a decision you need to make, tell me what is at stake and where you are stuck. We can use a short call to see whether I can help.
 
 **[→ Book a call]({{ site.cta_url }})**
 
 Email: valerii@korobeinikov.consulting · LinkedIn: [Valerii Korobeinikov](https://www.linkedin.com/in/valeriikorobeinikov/)
 
-_No sales pitch. Just a structured discussion about your situation._
+No sales pitch. Just a discussion about the decision you face.
