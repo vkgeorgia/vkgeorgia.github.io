@@ -17,7 +17,7 @@ I work with senior business and technology leaders on high-stakes technology dec
 
 Starting from business priorities, I align IT strategy, project portfolio, and spend so that technology serves the business — and bring order when the path forward is unclear.
 
-**[→ Book a 30-min architecture conversation]({{ site.cta_url }})**
+**[→ Book a call]({{ site.cta_url }})**
 
 ---
 
@@ -77,7 +77,7 @@ The same conviction — enterprise architecture as a decision discipline, not do
 
 If you are facing a complex technology decision — M&A integration, a scaling programme, cost restructuring, an AI adoption question, or a stalled transformation — a short conversation is usually the best way to see whether an architectural perspective would help.
 
-**[→ Book a 30-min architecture conversation]({{ site.cta_url }})**
+**[→ Book a call]({{ site.cta_url }})**
 
 Email: valerii@korobeinikov.consulting · LinkedIn: [Valerii Korobeinikov](https://www.linkedin.com/in/valeriikorobeinikov/)
 
