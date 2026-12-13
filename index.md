@@ -15,7 +15,7 @@ permalink: /
 
 I help leaders decide what to change, what to keep, and where AI can help. I work with teams to put those decisions into practice, from choosing a platform or redesigning one workflow to integrating businesses after a merger.
 
-**[→ Book a 30-min architecture conversation]({{ site.cta_url }})**
+**[→ Book a call]({{ site.cta_url }})**
 
 ---
 
@@ -75,7 +75,7 @@ The same conviction — enterprise architecture as a decision discipline, not do
 
 If there is a decision you need to make, tell me what is at stake and where you are stuck. We can use a short call to see whether I can help.
 
-**[→ Book a 30-min architecture conversation]({{ site.cta_url }})**
+**[→ Book a call]({{ site.cta_url }})**
 
 Email: valerii@korobeinikov.consulting · LinkedIn: [Valerii Korobeinikov](https://www.linkedin.com/in/valeriikorobeinikov/)
 

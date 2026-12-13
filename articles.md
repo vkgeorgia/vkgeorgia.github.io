@@ -53,4 +53,4 @@ No academic theory—just observations from the trenches of Enterprise Architect
 
 Whether you're planning a reorganization, facing operational inefficiencies, or exploring IT-enabled growth, I help companies like yours find clear, practical solutions.
 
-**[→ Book a 30-min architecture conversation]({{ site.cta_url }})**
+**[→ Book a call]({{ site.cta_url }})**
