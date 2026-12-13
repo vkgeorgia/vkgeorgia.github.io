@@ -1,13 +1,13 @@
 name: public-surface-hygiene
 
 # Jobs:
-#   1. autofix       — rewrite hub pointers out of the PR TITLE/BODY. Non-blocking.
+#   1. autofix       — legacy required check name; validate PR title/body, read-only.
 #   2. tree          — BLOCKING. Scan every tracked file for hub pointers + work-item refs.
 #   3. no-agent-docs — BLOCKING. Fail if a plain CLAUDE.md / AGENTS.md is committed
 #                      (the former agent-doc guard, merged here as its own job).
-#   4. verify        — BLOCKING (PRs). Re-read the PR (post-autofix) + scan commit messages
-#                      and the diff; fail if any pointer remains. Catches what autofix
-#                      cannot touch: commit messages and committed file content.
+#   4. verify        — BLOCKING (PRs). Read PR metadata + scan commit messages
+#                      and the diff; fail if any pointer remains. Also covers what metadata preflight
+#                      does not inspect: commit messages and committed file content.
 # The private hub slug is held in the HYGIENE_HUB_SLUG repo secret, never in this
 # file — so this public workflow does not itself name the hub, and its own diff
 # does not trip the scan. Matched text is never printed. See CLAUDE.md §"Metadata hygiene".
@@ -24,10 +24,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  pull-requests: write
+  pull-requests: read
   contents: read
 
-# Serialize per PR (no cancel): autofix's own edit fires one extra no-op run.
+# Serialize metadata checks per PR.
 concurrency:
   group: hygiene-${{ github.event.pull_request.number }}
 
@@ -36,142 +36,105 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request_target'
     steps:
-      - name: Rewrite hub pointers in PR title/body
+      - name: Check PR metadata without editing it
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          PR_BODY: ${{ github.event.pull_request.body }}
-          REPO: ${{ github.repository }}
           HUB: ${{ secrets.HYGIENE_HUB_SLUG }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
         run: |
           set -euo pipefail
-          if [ -z "${HUB:-}" ]; then echo "slug not configured; skipping."; exit 0; fi
-          # Slug comes only from $ENV{HUB}; no literal appears in this file.
-          # Order: consume the #N and URL forms before the bare-name catch-all.
-          fix() {
-            perl -0777 -pe '
-              BEGIN { $h = quotemeta($ENV{HUB}); }
-              s{\[(?:$h|strategy)\x23(\d+)\]\([^)]*\)}{HUB-$1}g;
-              s{https?://github\.com/$h[^\s)]*}{the strategy hub}g;
-              s{$h\x23(\d+)}{HUB-$1}g;
-              s{strategy\x23(\d+)}{HUB-$1}g;
-              s{$h}{the strategy hub}g;
-            '
-          }
-          NEW_TITLE="$(printf '%s' "${PR_TITLE:-}" | fix)"
-          printf '%s' "${PR_BODY:-}" | fix > /tmp/new_body.md
-          changed=0
-          [ "$NEW_TITLE" != "${PR_TITLE:-}" ] && changed=1
-          cmp -s <(printf '%s' "${PR_BODY:-}") /tmp/new_body.md || changed=1
-          if [ "$changed" -eq 0 ]; then echo "nothing to rewrite."; exit 0; fi
-          gh pr edit "$PR_NUMBER" -R "$REPO" --title "$NEW_TITLE" --body-file /tmp/new_body.md
-          echo "::notice::Rewrote the PR title/body."
+          if [ -z "${HUB:-}" ]; then
+            echo "::error::Private reference matcher unavailable."
+            exit 1
+          fi
+          if printf '%s\n' "$TITLE" "$BODY" | grep -Fi -- "$HUB" >/dev/null ||
+             printf '%s\n' "$TITLE" "$BODY" | grep -Ei 'strategy#[0-9]' >/dev/null; then
+            echo "::error::Private reference in the PR title or body. Edit the metadata and run again."
+            exit 1
+          fi
 
   tree:
     runs-on: ubuntu-latest
     name: Full-tree scan
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Checkout trusted revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          # On a pull_request_target run this must be the PR head, not the base;
-          # on push and manual runs the default checkout is what we want.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - name: Scan every tracked file (blocking)
+      - name: Fetch the immutable PR object without checking it out
+        if: github.event_name == 'pull_request_target'
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$NUMBER" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "refs/pull/$NUMBER/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+
+      - name: Scan tracked content as Git objects
         env:
           HUB: ${{ secrets.HYGIENE_HUB_SLUG }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
-
-          # The diff scan sees only what a PR adds, so a pointer that landed
-          # before the guard existed stays invisible to it forever. This pass
-          # reads every tracked text file instead.
-          if [ -z "${HUB:-}" ]; then
-            echo "::warning::slug not configured; scanning the cross-ref form only."
-            PATTERN='strategy#[0-9]'
-          else
-            PATTERN="${HUB}|strategy#[0-9]"
-          fi
-
-          fail=0
-          while IFS= read -r f; do
-            [ -f "$f" ] || continue
-            case "$f" in .github/workflows/public-surface-hygiene.yml) continue ;; esac
-            if grep -Iqi -E "$PATTERN" "$f" 2>/dev/null; then
-              echo "::error file=$f::Private-hub pointer in a tracked file. Reference the hub as HUB-<number>."
-              fail=1
+          [[ "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test -n "${HUB:-}" || { echo "::error::Private reference matcher unavailable."; exit 1; }
+          # Treat an unexpected scanner error as a failure as well.
+          reject_match() {
+            local rc=0
+            git grep -iI "$@" "$HEAD_SHA" -- . ':(exclude).github/workflows/public-surface-hygiene.yml' >/dev/null || rc=$?
+            if [ "$rc" -ne 1 ]; then
+              echo "::error::Tracked-content scan found a restricted reference or could not complete."
+              exit 1
             fi
-          done < <(git ls-files)
-
-          if [ "$fail" -ne 0 ]; then
-            echo "::error::public-surface-hygiene: full-tree scan failed. Matched terms are deliberately not printed - see the file paths above."
-            exit 1
-          fi
-          echo "public-surface-hygiene: full-tree clean."
-
-      - name: Work-item references in tracked files (blocking)
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          # Committed content carries no work-item reference - see the verify
-          # job for the rule. The pattern names nothing confidential, so the
-          # matched token is printed; this workflow file is excluded, which
-          # doubles as the escape hatch for a doc that must legitimately show the
-          # form.
-          #
-          # Three branches: HUB-<n>; the hub-qualified unpunctuated form
-          # (`hub task <n>` / `hub epic <n>` / `hub issue <n>`), where the
-          # leading `hub` is what marks the number as an id; and the punctuated
-          # `task|epic|hub #<n>`. Bare prose like "task 3 of the pipeline" has no
-          # `hub` qualifier and no `#`, so it is not a reference and passes.
-          WORKITEM='(\bHUB-[0-9]+|\bhub[[:space:]]+(task|epic|issue)s?[[:space:]:]+#?[0-9]+|\b(task|epic|hub)s?[[:space:]:]+#[0-9]+)'
-
-          fail=0
-          while IFS= read -r f; do
-            [ -f "$f" ] || continue
-            case "$f" in .github/workflows/public-surface-hygiene.yml) continue ;; esac
-            hits="$(grep -oIiE "$WORKITEM" "$f" 2>/dev/null | sort -u | tr '\n' ' ' || true)"
-            [ -n "$hits" ] || continue
-            echo "::error file=$f::work-item reference in a tracked file ( ${hits}) - keep the reason and drop the number, or cite the decision by name and date"
-            fail=1
-          done < <(git ls-files)
-
-          if [ "$fail" -ne 0 ]; then
-            echo "::error::public-surface-hygiene: work-item references in committed content."
-            exit 1
-          fi
-          echo "public-surface-hygiene: no work-item references in tracked files."
+          }
+          reject_match -F -e "$HUB"
+          reject_match -E -e 'strategy#[0-9]'
+          WORKITEM='((^|[^[:alnum:]_])HUB-[0-9]+|(^|[^[:alnum:]_])hub[[:space:]]+(task|epic|issue)s?[[:space:]:]+#?[0-9]+|(^|[^[:alnum:]_])(task|epic|hub)s?[[:space:]:]+#[0-9]+)'
+          reject_match -E -e "$WORKITEM"
 
   no-agent-docs:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Checkout trusted revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          # On a pull_request_target run this must be the PR head, not the base;
-          # on push and manual runs the default checkout is what we want.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - name: No plain CLAUDE.md / AGENTS.md (blocking)
+      - name: Fetch the immutable PR object without checking it out
+        if: github.event_name == 'pull_request_target'
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          [[ "$NUMBER" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "refs/pull/$NUMBER/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+
+      - name: No plain CLAUDE.md / AGENTS.md (blocking)
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
           # Internal, maintainer-local operating docs (gitignored) must never land
           # in this public repo. gitignore is the first net; this check is the
           # backstop that fires regardless of gitignore state (a force-add, a
           # stale ignore, an agent slip). Template-suffixed names are exempt.
-          hits="$(git ls-files | grep -iE '(^|/)(CLAUDE|AGENTS)\.md$' | grep -viE 'template' || true)"
-          if [ -n "$hits" ]; then
-            echo "::error::a plain CLAUDE.md/AGENTS.md is committed — internal operating docs must stay local/gitignored, not in this public repo"
-            printf '%s\n' "$hits" | while IFS= read -r f; do echo "::error file=$f::not allowed here"; done
-            exit 1
-          fi
+          git ls-tree --name-only -r -z "$HEAD_SHA" | python3 -c '
+          import sys
+          names = (p.rsplit(b"/", 1)[-1].lower() for p in sys.stdin.buffer.read().split(bytes([0])))
+          if any(n in {b"claude.md", b"agents.md"} for n in names):
+              sys.exit("Internal operating documents are not allowed in the public tree.")
+          '
           echo "OK - no plain agent operating docs committed."
 
   verify:
-    needs: autofix
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request_target'
     steps:
@@ -179,34 +142,32 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           REPO: ${{ github.repository }}
           HUB: ${{ secrets.HYGIENE_HUB_SLUG }}
         run: |
           set -euo pipefail
-          # Slug from the secret; the un-prefixed cross-ref stays literal (does not name the hub).
-          if [ -z "${HUB:-}" ]; then
-            echo "::warning::slug not configured; scanning the cross-ref form only."
-            PATTERN='strategy#[0-9]'
-          else
-            PATTERN="${HUB}|strategy#[0-9]"
-          fi
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test -n "${HUB:-}" || { echo "::error::Private reference matcher unavailable."; exit 1; }
           fail=0
-          # $1 = location label, $2 = text. Only the location is echoed, never the match.
           check() {
-            if printf '%s' "${2:-}" | grep -Eiq "$PATTERN"; then
-              echo "::error::Private-hub pointer remains in $1. Reference the hub by a bare number or by name. Autofix covers the PR title/body; fix commit messages and committed content by hand. See CLAUDE.md metadata-hygiene section."
+            if printf '%s' "${2:-}" | grep -Fi -- "$HUB" >/dev/null ||
+               printf '%s' "${2:-}" | grep -Ei 'strategy#[0-9]' >/dev/null; then
+              echo "::error::Private reference remains in $1. Edit before merging."
               fail=1
             fi
           }
-          TITLE="$(gh pr view "$PR_NUMBER" -R "$REPO" --json title --jq '.title')"
-          BODY="$(gh pr view "$PR_NUMBER" -R "$REPO" --json body --jq '.body // ""')"
-          COMMITS="$(gh pr view "$PR_NUMBER" -R "$REPO" --json commits --jq '.commits[] | .messageHeadline + "\n" + (.messageBody // "")')"
-          # Exclude this workflow file from the diff scan (belt-and-suspenders).
-          DIFF="$(gh pr diff "$PR_NUMBER" -R "$REPO" | awk '
-            /^diff --git / { skip = ($0 ~ /public-surface-hygiene\.yml/) }
-            skip { next }
-            { print }
-          ' | grep -E '^\+' | grep -Ev '^\+\+\+' || true)"
+          PR="$(gh pr view "$PR_NUMBER" -R "$REPO" --json title,body,headRefOid,baseRefOid,commits)"
+          test "$(jq -r '.headRefOid' <<< "$PR")" = "$HEAD_SHA"
+          TITLE="$(jq -r '.title' <<< "$PR")"
+          BODY="$(jq -r '.body // ""' <<< "$PR")"
+          COMMITS="$(jq -r '.commits[] | .messageHeadline + "\n" + (.messageBody // "")' <<< "$PR")"
+          DIFF_RAW="$(gh pr diff "$PR_NUMBER" -R "$REPO")"
+          DIFF="$(awk '/^diff --git / { skip = ($0 ~ /public-surface-hygiene\.yml/) }
+            /^@@ / { hunk=1 }
+            /^diff --git / { hunk=0 }
+            !skip && hunk && /^\+/ { print }' <<< "$DIFF_RAW")"
+          test "$(gh pr view "$PR_NUMBER" -R "$REPO" --json title,body,headRefOid,baseRefOid,commits)" = "$PR"
           check "the PR title" "$TITLE"
           check "the PR body" "$BODY"
           check "a commit message" "$COMMITS"
@@ -233,7 +194,7 @@ jobs:
           # unpunctuated form (`hub task|epic|issue <n>`), and the punctuated
           # `task|epic|hub #<n>`. Bare "task 3 of the pipeline" is prose, not a
           # reference, and passes.
-          WORKITEM='(\bHUB-[0-9]+|\bhub[[:space:]]+(task|epic|issue)s?[[:space:]:]+#?[0-9]+|\b(task|epic|hub)s?[[:space:]:]+#[0-9]+)'
+          WORKITEM='((^|[^[:alnum:]_])HUB-[0-9]+|(^|[^[:alnum:]_])hub[[:space:]]+(task|epic|issue)s?[[:space:]:]+#?[0-9]+|(^|[^[:alnum:]_])(task|epic|hub)s?[[:space:]:]+#[0-9]+)'
           ADVICE="a work-item reference does not go on a public surface - keep the reason and drop the number, cite the decision by name and date, and leave the work-item trail in the hub issue"
           wi() {  # $1 = label, $2 = text, $3 = pattern, $4 = advice
             local hits
