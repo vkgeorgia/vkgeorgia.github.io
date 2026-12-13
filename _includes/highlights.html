@@ -5,6 +5,6 @@
   Kept in one place so numbers and phrasing stay consistent across the site.
   The calling page provides its own heading and surrounding context.
 {%- endcomment -%}
-- **Regulated manufacturing.** Put a versioned knowledge graph behind compliance reporting, architecture views and requirements traceability. The same model gives AI tools structured context. [Read the case](/cases/24-14/).
-- **Major European retail group.** Turned post-merger platform choices into a roadmap of what to retain, consolidate or replace across banners and regions. [Read the case](/cases/24-05/).
-- **European industrial equipment manufacturer.** Designed a subscription order-to-quote process that connects CRM, billing and ERP. [Read the case](/cases/24-08/).
+- **Regulated manufacturing.** Put a versioned knowledge graph behind compliance reporting, architecture views and requirements traceability. The same model gives AI tools structured context. {% assign highlight_case = site.projects | where: "endeavour_id", "24.14" | first %}{% if highlight_case %}[Read the case]({{ highlight_case.url | relative_url }}).{% endif %}
+- **Major European retail group.** Turned post-merger platform choices into a roadmap of what to retain, consolidate or replace across banners and regions. {% assign highlight_case = site.projects | where: "endeavour_id", "24.05" | first %}{% if highlight_case %}[Read the case]({{ highlight_case.url | relative_url }}).{% endif %}
+- **European industrial equipment manufacturer.** Designed a subscription order-to-quote process that connects CRM, billing and ERP. {% assign highlight_case = site.projects | where: "endeavour_id", "24.08" | first %}{% if highlight_case %}[Read the case]({{ highlight_case.url | relative_url }}).{% endif %}
