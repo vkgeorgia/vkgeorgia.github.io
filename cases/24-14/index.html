@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://korobeinikov.consulting/cases/24-14/" />
 
 <!-- Open Graph Meta Tags -->
-<meta property="og:title" content="Architecture repository behind compliance, landscape and portfolio reporting - Valerii Korobeinikov" />
+<meta property="og:title" content="An AI-assisted enterprise architecture repository - Valerii Korobeinikov" />
 <meta property="og:description"
     content="Enterprise Architect and IT Consultant" />
 <meta property="og:url" content="https://korobeinikov.consulting/cases/24-14/" />
@@ -30,7 +30,7 @@
 
 <!-- Twitter Card Meta Tags -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Architecture repository behind compliance, landscape and portfolio reporting - Valerii Korobeinikov" />
+<meta name="twitter:title" content="An AI-assisted enterprise architecture repository - Valerii Korobeinikov" />
 <meta name="twitter:description"
     content="Enterprise Architect and IT Consultant" />
 
@@ -85,7 +85,7 @@
 
     
 
-    <title>Architecture repository behind compliance, landscape and portfolio reporting - Valerii Korobeinikov</title>
+    <title>An AI-assisted enterprise architecture repository - Valerii Korobeinikov</title>
     <meta name="description"
         content="Enterprise Architect and IT Consultant">
 
@@ -141,7 +141,7 @@
   <p class="case-back"><a href="/cases/">← All cases</a></p>
 
   <header class="case-header">
-    <h1 class="case-title">Architecture repository behind compliance, landscape and portfolio reporting</h1>
+    <h1 class="case-title">An AI-assisted enterprise architecture repository</h1>
     <p class="case-client">Large manufacturer in a regulated industry</p>
     <dl class="case-facts">
       <div><dt>Period</dt><dd>2026-03 — present</dd></div>
@@ -152,28 +152,31 @@
   <div class="case-body">
     <h2 id="context">Context</h2>
 
-<p>The client arrived with three separate requests, each scoped as its own piece of work: raise compliance visibility, review the architecture landscape from an enterprise-architecture standpoint, and reorganise reporting so that the value of IT projects is visible and easy to demonstrate to the business.</p>
+<p>A manufacturer in a regulated industry needed to improve dozens of reports covering compliance, the architecture landscape, and the value of IT projects. The team also needed to create new reports as questions changed. Updating the existing reports would not solve the harder problem: how to answer the next question without assembling the same information again.</p>
 
 <h2 id="approach">Approach</h2>
 
-<p>Read the three requests as three symptoms of one cause. The enterprise had no single queryable description of itself, so every question — about compliance, about the landscape, about what a project was worth — had to be assembled by hand, and went stale on the day it was answered. Rather than deliver three reports, proposed one instrument: an architecture repository built as code, with every report derived from the model instead of maintained alongside it.</p>
+<p>I proposed a shared architecture model that the team could use to answer new questions and build new reports. Five design decisions made that possible:</p>
 
-<p>Mid-engagement the client added a fourth requirement — the ability to follow a requirement’s fate from the originating business requirement through to the test that proves it. The same repository absorbed it without a change of approach, which is the argument for the instrument made in practice rather than on a slide.</p>
+<ul>
+  <li><strong>A knowledge graph based on the Transitrix methodology.</strong> Requirements, systems, and controls are connected in one model. The team can follow those links to answer a new question without collecting the same facts again.</li>
+  <li><strong>Text as the source format.</strong> People can read and edit the model in ordinary tools. AI assistants can use the same text as context for drafting from the model.</li>
+  <li><strong>A Git repository.</strong> The team can review changes, see what changed between versions, and trace a report or diagram back to the version of the model that produced it.</li>
+  <li><strong>An ArchiMate-based metamodel.</strong> The team starts with familiar definitions for architecture objects and relationships rather than inventing a new language for each report.</li>
+  <li><strong>Diagrams generated with the Transitrix extension.</strong> The team can generate different views from the same text files without redrawing each diagram after a model change.</li>
+</ul>
+
+<p>The repository gives AI tools structured context for drafting documents. Validation checks model rules and references; people decide which proposed changes to accept.</p>
 
 <h2 id="outcome">Outcome</h2>
 
-<p>Delivered the repository and the reporting layer above it.</p>
+<p>The team received an architecture repository and a reporting layer built on top of it. The same model supports compliance reporting and architecture views. When the client later asked to trace business requirements all the way to the tests that verify them, the team added that traceability using the same repository.</p>
 
-<ul>
-  <li><strong>Compliance visibility became a query.</strong> A set of compliance reports generated from the model, so the state is read rather than assembled.</li>
-  <li><strong>The landscape stopped dating from the day it was drawn.</strong> Source diagrams plus dynamic reports that render the current landscape from the model on every read.</li>
-  <li><strong>End-to-end requirements traceability</strong> — from the originating business requirement through to the test that proves it, in one chain.</li>
-  <li><strong>A new document format for engineers and business analysts:</strong> dynamic documents bound to the model, which refresh themselves from it, generate prose from the requirements embedded in them, and show which parts of the document are missing or out of date.</li>
-</ul>
+<p>Engineers and business analysts can also generate documents from the model. Those documents can draft text from linked requirements and flag where source information is missing or out of date.</p>
 
 <h2 id="key-result">Key result</h2>
 
-<p>Replaced three hand-assembled reporting demands with one architecture-as-code repository — compliance reports, an always-current landscape view, and originating-requirement-to-test traceability all derived from a single model, plus a self-updating document format that shows its own gaps.</p>
+<p>The team can build new reports, diagrams and documents from one versioned model. The repository supports new questions without requiring a new source of truth for each one.</p>
 
   </div>
 
