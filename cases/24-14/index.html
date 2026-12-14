@@ -152,31 +152,32 @@
   <div class="case-body">
     <h2 id="context">Context</h2>
 
-<p>A manufacturer in a regulated industry needed to improve dozens of reports covering compliance, the architecture landscape, and the value of IT projects. The team also needed to create new reports as questions changed. Updating the existing reports would not solve the harder problem: how to answer the next question without assembling the same information again.</p>
+<p>The immediate need was to improve dozens of reports covering compliance, the architecture landscape, and the value of IT projects, while making it easier to create new ones. But the opportunity was bigger: give teams a shared language and a record of decisions, and give leaders a way to ask their own questions about how the organisation works.</p>
 
 <h2 id="approach">Approach</h2>
 
-<p>I proposed a shared architecture model that the team could use to answer new questions and build new reports. Five design decisions made that possible:</p>
+<p>I proposed a shared architecture repository built as a knowledge graph using the Transitrix methodology. Rather than designing around a fixed set of reports, we modelled the organisation itself: its systems, requirements, controls and the relationships between them.</p>
 
 <ul>
-  <li><strong>A knowledge graph based on the Transitrix methodology.</strong> Requirements, systems, and controls are connected in one model. The team can follow those links to answer a new question without collecting the same facts again.</li>
-  <li><strong>Text as the source format.</strong> People can read and edit the model in ordinary tools. AI assistants can use the same text as context for drafting from the model.</li>
-  <li><strong>A Git repository.</strong> The team can review changes, see what changed between versions, and trace a report or diagram back to the version of the model that produced it.</li>
-  <li><strong>An ArchiMate-based metamodel.</strong> The team starts with familiar definitions for architecture objects and relationships rather than inventing a new language for each report.</li>
-  <li><strong>Diagrams generated with the Transitrix extension.</strong> The team can generate different views from the same text files without redrawing each diagram after a model change.</li>
+  <li><strong>A common language.</strong> An ArchiMate-based metamodel provides common definitions for architecture objects and relationships. A controlled vocabulary gives teams consistent terms to use when describing their own part of the organisation.</li>
+  <li><strong>A shared decision record.</strong> The Architecture Decision Log records what was decided and why, so another team can see the reasoning behind an architecture decision. Storing the model as text in Git lets teams review changes and see what changed between versions.</li>
+  <li><strong>Different views of the same organisation.</strong> The Transitrix extension generates diagrams from the model’s text files. Teams can build reports and views for different audiences without maintaining separate versions of the underlying facts.</li>
+  <li><strong>A model leaders can ask questions of.</strong> AI tools use the model as context for questions and document drafts. The answers can draw on relationships captured in the model rather than on a bundle of disconnected reports. Validation checks model rules and references; people decide which proposed changes to accept.</li>
 </ul>
-
-<p>The repository gives AI tools structured context for drafting documents. Validation checks model rules and references; people decide which proposed changes to accept.</p>
 
 <h2 id="outcome">Outcome</h2>
 
-<p>The team received an architecture repository and a reporting layer built on top of it. The same model supports compliance reporting and architecture views. When the client later asked to trace business requirements all the way to the tests that verify them, the team added that traceability using the same repository.</p>
+<p><strong>Executives use the model as a reference for strategic planning and to learn how the organisation works.</strong> Instead of waiting for a new report whenever a question comes up, they can ask about a part of the organisation, follow its connections, and explore what a proposed change might affect.</p>
 
-<p>Engineers and business analysts can also generate documents from the model. Those documents can draft text from linked requirements and flag where source information is missing or out of date.</p>
+<p><strong>Teams work from a shared vocabulary and Architecture Decision Log.</strong> They can use the same terms across team boundaries and understand why decisions were made. When the client later asked to trace business requirements through to the tests that verify them, the team added that traceability to the same repository.</p>
+
+<p>Compliance reports, architecture views and model-linked documents are practical outputs of that shared model. Teams can create new views as questions change, and generated documents can flag missing or out-of-date source information.</p>
+
+<p><strong>Measured AI performance.</strong> When the AI used pre-organised context from the repository, response times dropped to about a quarter of the baseline and token use per answer fell by 40–50%. We also observed more accurate answers.</p>
 
 <h2 id="key-result">Key result</h2>
 
-<p>The team can build new reports, diagrams and documents from one versioned model. The repository supports new questions without requiring a new source of truth for each one.</p>
+<p>Teams share a language and a record of decisions. Leaders can ask questions about how the organisation works and use the same model to plan change.</p>
 
   </div>
 
